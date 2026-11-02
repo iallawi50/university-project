@@ -2,27 +2,36 @@
 
 use App\App;
 use App\Models\User;
+use App\Middleware\Auth;
 
 if (isset($_SESSION["user"]) && !User::find($_SESSION["user"]->id)) {
   unset($_SESSION["user"]);
 }
 
-
+$isRtl = ($dir ?? 'rtl') === 'rtl';
 ?>
 
 
 <!doctype html>
-<html lang="en">
+<html lang="<?= $isRtl ? 'ar' : 'en' ?>" dir="<?= $isRtl ? 'rtl' : 'ltr' ?>">
 
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= app_name("Ali Framework") ?></title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" integrity="sha384-nU14brUcp6StFntEOOEBvcJm4huWjB0OcIeQ3fltAfSmuZFrkAif0T+UtNGlKKQv" crossorigin="anonymous">
+  <title><?= $title ?? app_name("Ali Framework") ?></title>
+  <?php if ($isRtl) : ?>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" integrity="sha384-nU14brUcp6StFntEOOEBvcJm4huWjB0OcIeQ3fltAfSmuZFrkAif0T+UtNGlKKQv" crossorigin="anonymous">
+  <?php else : ?>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+  <?php endif; ?>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="<?= asset("css/app.css") ?>">
 </head>
 
-<body dir=rtl>
+<body dir="<?= $isRtl ? 'rtl' : 'ltr' ?>" class="<?= $body_class ?? '' ?>">
+  <?php if (!($hide_nav ?? false)) : ?>
   <nav class="navbar navbar-expand-lg bg-body-tertiary">
     <div class="container">
       <a class="navbar-brand" href="<?= home() ?>"><?= app_name("Ali Framework") ?></a>
@@ -35,13 +44,7 @@ if (isset($_SESSION["user"]) && !User::find($_SESSION["user"]->id)) {
             <a class="nav-link active" aria-current="page" href="<?= home() ?>">الرئيسية</a>
           </li>
 
-          <?php
-
-          use App\Middleware\Auth;
-
-          if (Auth::check()) : ?>
-
-
+          <?php if (Auth::check()) : ?>
 
             <li class="nav-item dropdown">
               <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -67,6 +70,7 @@ if (isset($_SESSION["user"]) && !User::find($_SESSION["user"]->id)) {
       </div>
     </div>
   </nav>
+  <?php endif; ?>
 
   <?php
   if (isset($_SESSION["not-authorized"])) : ?>

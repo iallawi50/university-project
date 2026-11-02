@@ -24,32 +24,24 @@ class AuthController extends Controller
     public function store()
     {
 
-        $name = trim(Request::get("name"));
-        $username = trim(Request::get("username"));
+        $email = strtolower(trim(Request::get("email") ?? Request::get("username") ?? ""));
         $password = Request::get("password");
         $confirmpassword = Request::get("confirmpassword");
         $send = true;
         $data = [
-            "name" => $name,
-            "username" => $username,
+            "email" => $email,
             "errors" => [],
         ];
 
-        // Name Validate
-        if (empty($name)) {
-            $data["errors"]["name"] = 'حقل الاسم فارغ';
+        // Email Validate
+        if (empty($email)) {
+            $data["errors"]["email"] = 'حقل البريد الإلكتروني فارغ';
             $send = false;
-        }
-
-        // Username Validate
-        if (empty($username)) {
-            $data["errors"]["username"] = 'حقل اسم المستخدم فارغ';
+        } else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $data["errors"]["email"] = 'صيغة البريد الإلكتروني غير صحيحة';
             $send = false;
-        } else if (str_contains($username, " ") || preg_match('/[\'^£$%&*()}{@#~?><>,|=+¬-]/', $username)) {
-            $data["errors"]["username"] = 'يجب ان لايحتوي على مسافات او رموز';
-            $send = false;
-        } else if (User::find($username, "username")) {
-            $data["errors"]["username"] = 'اسم المستخدم موجود بالفعل';
+        } else if (User::find($email, "email")) {
+            $data["errors"]["email"] = 'البريد الإلكتروني مسجل بالفعل';
             $send = false;
         }
 
@@ -69,12 +61,11 @@ class AuthController extends Controller
 
         if ($send) {
             User::create([
-                "name" => $name,
-                "username" => $username,
+                "email" => $email,
                 "password" => sha1($password),
             ]);
 
-            $user = User::find($username, "username");
+            $user = User::find($email, "email");
             $_SESSION['user'] = $user;
 
             return redirect_home();
@@ -94,18 +85,22 @@ class AuthController extends Controller
 
 
 
-        $username = strtolower(Request::get("username"));
+        $loginInput = strtolower(trim(Request::get("email") ?? Request::get("username") ?? ""));
         $password = Request::get("password");
-        $user = User::find($username, "username", "=");
+        $user = User::find($loginInput, "email", "=");
+        if (!$user) {
+            $user = User::find($loginInput, "username", "=");
+        }
         $data = [
-            "username" => $username,
+            "email" => $loginInput,
+            "username" => $loginInput,
         ];
 
-        if (!empty($username) && !empty($password)) {
+        if (!empty($loginInput) && !empty($password)) {
             $password = sha1($password);
             if ($user) {
-
-                if ($user->username == $username && $user->getPassword() == $password) {
+                $userIdentifier = $user->email ?? $user->username ?? "";
+                if (strtolower($userIdentifier) == $loginInput && $user->getPassword() == $password) {
                     $_SESSION["user"] = $user;
                     return redirect_home();
                 } else {

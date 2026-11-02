@@ -10,7 +10,10 @@ function app_name($default = "Ali Framework")
 }
 function home()
 {
-    return $_SERVER["REQUEST_SCHEME"] . "://" . $_SERVER["SERVER_NAME"] . "/" . App::$entries["config"]["app"]["url"];
+    $scheme = $_SERVER["REQUEST_SCHEME"] ?? ((isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== 'off') ? "https" : "http");
+    $host = $_SERVER["HTTP_HOST"] ?? ($_SERVER["SERVER_NAME"] ?? "localhost");
+    $url = App::$entries["config"]["app"]["url"] ?? "";
+    return $scheme . "://" . $host . "/" . $url;
 }
 
 function asset($path = null)

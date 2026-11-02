@@ -10,6 +10,8 @@ class User extends Model
     public $id;
     public $name;
     public $username;
+    public $email;
+    public $is_admin;
     private $password;
     
     public function getPassword()
