@@ -2154,9 +2154,15 @@ body.admin-page {
 
 .admin-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 20px;
     margin-bottom: 32px;
+}
+
+@media (max-width: 900px) {
+    .admin-kpi-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 .admin-kpi-card {
@@ -2345,34 +2351,41 @@ body.admin-page {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 12px;
+    height: 28px;
+    padding: 0 12px;
     border-radius: 9999px;
     font-size: 12px;
     font-weight: 700;
     background: rgba(245, 158, 11, 0.16);
     border: 1px solid rgba(245, 158, 11, 0.4);
     color: #fbbf24;
+    white-space: nowrap;
+    line-height: 1;
 }
 
 .badge-role-user {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 12px;
+    height: 28px;
+    padding: 0 12px;
     border-radius: 9999px;
     font-size: 12px;
     font-weight: 600;
     background: rgba(148, 163, 184, 0.12);
     border: 1px solid rgba(148, 163, 184, 0.25);
     color: #cbd5e1;
+    white-space: nowrap;
+    line-height: 1;
 }
 
-.btn-user-profiles-trigger {
+.btn-profile-counter {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 6px 14px;
-    border-radius: 10px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 8px;
     font-size: 13px;
     font-weight: 600;
     background: rgba(0, 191, 165, 0.1);
@@ -2381,33 +2394,25 @@ body.admin-page {
     cursor: pointer;
     transition: all 0.2s ease;
     text-decoration: none;
+    line-height: 1;
+    box-sizing: border-box;
+    white-space: nowrap;
 }
 
-.btn-user-profiles-trigger:hover {
-    background: rgba(0, 191, 165, 0.22);
+.btn-profile-counter:hover {
+    background: rgba(0, 191, 165, 0.2);
     border-color: #00bfa5;
     color: #5efce8;
     transform: translateY(-1px);
 }
 
-.btn-action-view-profiles {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
-    background: rgba(0, 191, 165, 0.12);
-    border: 1px solid rgba(0, 191, 165, 0.35);
-    color: #00bfa5;
-    cursor: pointer;
-    transition: all 0.15s ease;
-}
-
-.btn-action-view-profiles:hover {
-    background: rgba(0, 191, 165, 0.24);
-    color: #5efce8;
+.profile-count-pill {
+    background: rgba(0, 191, 165, 0.25);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
 }
 
 .admin-select-filter {
@@ -2452,8 +2457,10 @@ body.admin-page {
 .btn-action-edit {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 6px 12px;
+    height: 34px;
+    padding: 0 14px;
     border-radius: 8px;
     font-size: 12.5px;
     font-weight: 600;
@@ -2461,20 +2468,26 @@ body.admin-page {
     border: 1px solid rgba(56, 189, 248, 0.3);
     color: #38bdf8;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
     text-decoration: none;
+    line-height: 1;
+    box-sizing: border-box;
+    white-space: nowrap;
 }
 
 .btn-action-edit:hover {
     background: rgba(56, 189, 248, 0.2);
+    border-color: #38bdf8;
     color: #7dd3fc;
 }
 
 .btn-action-promote {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 6px 12px;
+    height: 34px;
+    padding: 0 14px;
     border-radius: 8px;
     font-size: 12.5px;
     font-weight: 600;
@@ -2482,19 +2495,25 @@ body.admin-page {
     border: 1px solid rgba(245, 158, 11, 0.35);
     color: #fbbf24;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
+    line-height: 1;
+    box-sizing: border-box;
+    white-space: nowrap;
 }
 
 .btn-action-promote:hover {
     background: rgba(245, 158, 11, 0.22);
+    border-color: #fbbf24;
     color: #fde68a;
 }
 
 .btn-action-revoke {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    padding: 6px 12px;
+    height: 34px;
+    padding: 0 14px;
     border-radius: 8px;
     font-size: 12.5px;
     font-weight: 600;
@@ -2502,32 +2521,40 @@ body.admin-page {
     border: 1px solid rgba(239, 68, 68, 0.35);
     color: #f87171;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
+    line-height: 1;
+    box-sizing: border-box;
+    white-space: nowrap;
 }
 
 .btn-action-revoke:hover {
     background: rgba(239, 68, 68, 0.22);
+    border-color: #f87171;
     color: #fca5a5;
 }
 
 .btn-action-delete {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: 0;
     border-radius: 8px;
-    font-size: 12.5px;
-    font-weight: 600;
     background: transparent;
     border: 1px solid rgba(239, 68, 68, 0.25);
     color: #f87171;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.15s ease;
+    line-height: 1;
+    box-sizing: border-box;
+    flex-shrink: 0;
 }
 
 .btn-action-delete:hover {
     background: rgba(239, 68, 68, 0.15);
     border-color: rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
 }
 
 .btn-action-delete:disabled,

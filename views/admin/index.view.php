@@ -53,17 +53,10 @@ $currentUserId = $_SESSION['user']->id ?? null;
 <main class="admin-container">
 
     <!-- Header Section -->
-    <div class="admin-header">
+    <div class="admin-header" style="margin-bottom: 28px;">
         <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
             <div>
-                <span class="admin-badge-top">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                    <span>General Administration</span>
-                </span>
                 <h1 class="admin-title">System Directory & Access Control</h1>
-                <p class="admin-subtitle">Manage registered users, inspect and edit user profiles, and manage system administrators.</p>
             </div>
             <div>
                 <span style="font-size: 13px; color: #8fa0b5; background: #141f30; padding: 10px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); display: inline-flex; align-items: center; gap: 8px;">
@@ -74,18 +67,6 @@ $currentUserId = $_SESSION['user']->id ?? null;
                     <span>Logged in as: <strong style="color: #00bfa5;"><?= htmlspecialchars($_SESSION['user']->email ?? '') ?></strong></span>
                 </span>
             </div>
-        </div>
-    </div>
-
-    <!-- Medical Data Privacy & Segregation Alert -->
-    <div class="admin-privacy-alert">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-        </svg>
-        <div>
-            <strong style="color: #ffffff; display: block; margin-bottom: 2px;">Patient Clinical Privacy Enforced:</strong>
-            Administrative privileges are strictly limited to user accounts and patient profile directories. Clinical electrocardiogram analyses, waveforms, and diagnostic reports remain private and accessible only to their respective profile owners.
         </div>
     </div>
 
@@ -110,7 +91,7 @@ $currentUserId = $_SESSION['user']->id ?? null;
         </div>
     <?php endif; ?>
 
-    <!-- 4 Summary KPI Cards -->
+    <!-- 3 Summary KPI Cards -->
     <div class="admin-kpi-grid">
         <!-- Card 1: Total Users -->
         <div class="admin-kpi-card">
@@ -152,20 +133,6 @@ $currentUserId = $_SESSION['user']->id ?? null;
             <div>
                 <div class="admin-kpi-value"><?= number_format($totalAdmins) ?></div>
                 <div class="admin-kpi-label">Administrators</div>
-            </div>
-        </div>
-
-        <!-- Card 4: Clinical Isolation Status -->
-        <div class="admin-kpi-card">
-            <div class="admin-kpi-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399;">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                </svg>
-            </div>
-            <div>
-                <div class="admin-kpi-value" style="font-size: 20px; color: #34d399;">Protected</div>
-                <div class="admin-kpi-label">Medical Data Isolated</div>
             </div>
         </div>
     </div>
@@ -216,10 +183,10 @@ $currentUserId = $_SESSION['user']->id ?? null;
                         <tr>
                             <th style="width: 70px;">ID</th>
                             <th>User Account</th>
-                            <th>Role / Privilege</th>
-                            <th>Profiles Owned</th>
+                            <th>Role</th>
+                            <th>Profiles</th>
                             <th>Registered At</th>
-                            <th style="text-align: right; min-width: 280px;">Admin Actions</th>
+                            <th style="text-align: right; min-width: 220px;">Admin Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -255,33 +222,35 @@ $currentUserId = $_SESSION['user']->id ?? null;
                                 </td>
                                 <td>
                                     <?php if ($isAdmin) : ?>
-                                        <span class="badge-role-admin" title="is_admin = true">
+                                        <span class="badge-role-admin">
                                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                             </svg>
-                                            Admin (is_admin = true)
+                                            <span>Admin</span>
                                         </span>
                                     <?php else : ?>
-                                        <span class="badge-role-user" title="is_admin = false">
-                                            User (is_admin = false)
+                                        <span class="badge-role-user">
+                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                                <circle cx="12" cy="7" r="4"></circle>
+                                            </svg>
+                                            <span>User</span>
                                         </span>
                                     <?php endif; ?>
                                 </td>
                                 <td>
-                                    <!-- Interactive User Profiles Inspection Button -->
+                                    <!-- Dedicated Profiles Counter Column -->
                                     <button type="button" 
-                                            class="btn-user-profiles-trigger btn-open-user-profiles"
+                                            class="btn-profile-counter btn-open-user-profiles"
                                             data-user-id="<?= $user->id ?>"
                                             data-user-email="<?= htmlspecialchars($user->email) ?>"
-                                            title="Click to view and edit patient profiles belonging to <?= htmlspecialchars($user->email) ?>">
+                                            title="View patient profiles for <?= htmlspecialchars($user->email) ?>">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                                             <circle cx="9" cy="7" r="4"></circle>
                                         </svg>
-                                        <span><?= $pCount ?> <?= $pCount === 1 ? 'profile' : 'profiles' ?></span>
-                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                            <polyline points="9 18 15 12 9 6"></polyline>
-                                        </svg>
+                                        <span class="profile-count-pill"><?= $pCount ?></span>
+                                        <span><?= $pCount === 1 ? 'Profile' : 'Profiles' ?></span>
                                     </button>
                                 </td>
                                 <td style="color: #94a3b8; font-size: 13px;">
@@ -289,19 +258,6 @@ $currentUserId = $_SESSION['user']->id ?? null;
                                 </td>
                                 <td style="text-align: right;">
                                     <div class="d-inline-flex align-items-center gap-2">
-                                        <!-- View User Profiles Action Button -->
-                                        <button type="button" 
-                                                class="btn-action-view-profiles btn-open-user-profiles"
-                                                data-user-id="<?= $user->id ?>"
-                                                data-user-email="<?= htmlspecialchars($user->email) ?>"
-                                                title="View & Edit patient profiles for this user">
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                                                <circle cx="12" cy="12" r="3"></circle>
-                                            </svg>
-                                            <span>Profiles (<?= $pCount ?>)</span>
-                                        </button>
-
                                         <!-- Edit User Credentials -->
                                         <button type="button" 
                                                 class="btn-action-edit btn-edit-user"
@@ -311,7 +267,7 @@ $currentUserId = $_SESSION['user']->id ?? null;
                                                 data-email="<?= htmlspecialchars($user->email) ?>"
                                                 data-admin="<?= $isAdmin ? '1' : '0' ?>"
                                                 title="Edit user email & reset password">
-                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                 <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                                             </svg>
                                             <span>Edit</span>
@@ -324,7 +280,7 @@ $currentUserId = $_SESSION['user']->id ?? null;
                                                 <button type="submit" 
                                                         class="btn-action-revoke"
                                                         <?= $isSelf ? 'disabled title="You cannot revoke your own admin access"' : 'onclick="return confirm(\'Revoke administrator privileges for ' . htmlspecialchars($user->email) . '?\')"' ?>>
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <line x1="18" y1="6" x2="6" y2="18"></line>
                                                         <line x1="6" y1="6" x2="18" y2="18"></line>
                                                     </svg>
@@ -334,7 +290,7 @@ $currentUserId = $_SESSION['user']->id ?? null;
                                                 <button type="submit" 
                                                         class="btn-action-promote"
                                                         onclick="return confirm('Promote <?= htmlspecialchars($user->email) ?> to Administrator?')">
-                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                                                     </svg>
                                                     <span>Promote to Admin</span>
@@ -349,7 +305,7 @@ $currentUserId = $_SESSION['user']->id ?? null;
                                                     class="btn-action-delete"
                                                     <?= $isSelf ? 'disabled title="You cannot delete your own account"' : 'onclick="return confirm(\'Permanently delete user ' . htmlspecialchars($user->email) . ' and all their profiles?\')"' ?>
                                                     title="Delete user">
-                                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                                     <polyline points="3 6 5 6 21 6"></polyline>
                                                     <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
                                                 </svg>
@@ -624,12 +580,12 @@ $currentUserId = $_SESSION['user']->id ?? null;
                         <p style="font-size: 12px; color: #64748b; margin: 6px 0 0 8px;">Minimum 8 characters if resetting.</p>
                     </div>
 
-                    <!-- Role / is_admin Selection -->
+                    <!-- Role Selection -->
                     <div style="margin-bottom: 8px;">
-                        <label class="profile-form-label">Account Privilege (is_admin)</label>
+                        <label class="profile-form-label">Account Privilege</label>
                         <select name="is_admin" id="editUserIsAdmin" class="profile-select-pill">
-                            <option value="0">Standard User (`is_admin = false / 0`)</option>
-                            <option value="1">Administrator (`is_admin = true / 1`)</option>
+                            <option value="0">Standard User</option>
+                            <option value="1">Administrator</option>
                         </select>
                         <p style="font-size: 12px; color: #64748b; margin: 6px 0 0 8px;">Admins have access to system user & profile directory management.</p>
                     </div>
