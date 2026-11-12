@@ -408,9 +408,19 @@ component("header", [
                                 <tr>
                                     <td style="color: #64748b; font-weight: 600;"><?= count($diagnoses) - $idx ?></td>
                                     <td>
-                                        <a href="<?= $fullImagePath ?>" target="_blank" title="View Full ECG Image">
+                                        <button type="button"
+                                                class="btn-preview-ecg"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#ecgImageModal"
+                                                data-image="<?= $fullImagePath ?>"
+                                                data-date="<?= date("M j, Y - H:i:s", strtotime($diag->created_at)) ?>"
+                                                data-diag="<?= htmlspecialchars($diag->getClassLabel()) ?>"
+                                                data-badge="<?= $diag->getBadgeClass() ?>"
+                                                data-confidence="<?= number_format($diag->confidence, 1) ?>%"
+                                                title="View Full ECG Image"
+                                                style="background: transparent; border: none; padding: 0; margin: 0; cursor: pointer; display: inline-block; vertical-align: middle;">
                                             <img src="<?= $fullImagePath ?>" alt="ECG Strip" class="stats-thumbnail">
-                                        </a>
+                                        </button>
                                     </td>
                                     <td>
                                         <div style="font-weight: 600; color: #ffffff;"><?= date("M j, Y", strtotime($diag->created_at)) ?></div>
@@ -439,13 +449,22 @@ component("header", [
                                         <?php endif; ?>
                                     </td>
                                     <td>
-                                        <a href="<?= $fullImagePath ?>" target="_blank" class="btn-choose-file" style="padding: 6px 14px; font-size: 12.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                                        <button type="button"
+                                                class="btn-choose-file btn-preview-ecg"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#ecgImageModal"
+                                                data-image="<?= $fullImagePath ?>"
+                                                data-date="<?= date("M j, Y - H:i:s", strtotime($diag->created_at)) ?>"
+                                                data-diag="<?= htmlspecialchars($diag->getClassLabel()) ?>"
+                                                data-badge="<?= $diag->getBadgeClass() ?>"
+                                                data-confidence="<?= number_format($diag->confidence, 1) ?>%"
+                                                style="padding: 6px 14px; font-size: 12.5px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
                                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                                 <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                                                 <circle cx="12" cy="12" r="3"></circle>
                                             </svg>
                                             <span>View</span>
-                                        </a>
+                                        </button>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -459,6 +478,54 @@ component("header", [
     <?php endif; ?>
 
 </main>
+
+<!-- ECG Image Preview Modal -->
+<div class="modal fade" id="ecgImageModal" tabindex="-1" aria-labelledby="ecgImageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+        <div class="modal-content profile-modal-content" style="border: 1px solid rgba(255, 255, 255, 0.12); box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7); background: #0c1424;">
+            <div class="modal-header profile-modal-header d-flex justify-content-between align-items-center" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding: 18px 24px;">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: rgba(0, 191, 165, 0.12); display: flex; align-items: center; justify-content: center; color: #00bfa5;">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="modal-title h5 mb-0" id="ecgImageModalLabel" style="color: #ffffff; font-weight: 700; font-size: 1.15rem;">ECG Strip Inspection</h2>
+                        <div id="ecgModalSubtitle" style="font-size: 12.5px; color: #8fa0b5; margin-top: 2px;"></div>
+                    </div>
+                </div>
+                <button type="button" class="profile-modal-close" data-bs-dismiss="modal" aria-label="Close" style="background: rgba(255, 255, 255, 0.06); border: none; border-radius: 8px; color: #94a3b8; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body profile-modal-body text-center" style="padding: 24px; background: #060a12; overflow: auto; max-height: calc(85vh - 140px);">
+                <div style="display: inline-block; position: relative; border-radius: 10px; overflow: hidden; background: #0a0f1d; border: 1px solid rgba(255, 255, 255, 0.06);">
+                    <img id="ecgModalImg" src="" alt="Full ECG Strip" style="max-width: 100%; height: auto; display: block; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.6);">
+                </div>
+            </div>
+            <div class="modal-footer profile-modal-footer d-flex justify-content-between align-items-center" style="border-top: 1px solid rgba(255, 255, 255, 0.08); padding: 14px 24px; background: #0c1424;">
+                <div id="ecgModalMeta" style="font-size: 13px; color: #94a3b8;"></div>
+                <div class="d-flex align-items-center gap-2">
+                    <a id="ecgModalDownload" href="#" download class="btn-choose-file" style="padding: 7px 16px; font-size: 13px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download</span>
+                    </a>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="border-radius: 10px; font-size: 13px; padding: 7px 18px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.12); color: #cbd5e1;">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -636,6 +703,71 @@ function toggleCustomRange() {
         }
     }
 }
+
+document.addEventListener('DOMContentLoaded', function () {
+    const ecgModal = document.getElementById('ecgImageModal');
+    if (!ecgModal) return;
+
+    const modalImg = document.getElementById('ecgModalImg');
+    const modalSubtitle = document.getElementById('ecgModalSubtitle');
+    const modalMeta = document.getElementById('ecgModalMeta');
+    const modalDownload = document.getElementById('ecgModalDownload');
+
+    function populateModal(triggerEl) {
+        if (!triggerEl) return;
+        const imgSrc = triggerEl.getAttribute('data-image');
+        const dateStr = triggerEl.getAttribute('data-date');
+        const diagStr = triggerEl.getAttribute('data-diag');
+        const badgeClass = triggerEl.getAttribute('data-badge') || 'badge-normal';
+        const confStr = triggerEl.getAttribute('data-confidence');
+
+        if (modalImg) modalImg.src = imgSrc || '';
+        if (modalDownload) modalDownload.href = imgSrc || '#';
+        if (modalSubtitle) modalSubtitle.textContent = dateStr ? 'Examination Date: ' + dateStr : '';
+        if (modalMeta) {
+            modalMeta.innerHTML = '<strong style="color: #cbd5e1;">Diagnosis:</strong> <span class="' + badgeClass + '" style="margin-left: 6px;">' + (diagStr || 'N/A') + '</span> <span style="margin-left: 12px; color: #00bfa5; font-weight: 700;">' + (confStr || '') + ' Confidence</span>';
+        }
+    }
+
+    // Bootstrap standard show.bs.modal hook
+    ecgModal.addEventListener('show.bs.modal', function (event) {
+        populateModal(event.relatedTarget);
+    });
+
+    // Explicit click listener as safety fallback
+    document.querySelectorAll('.btn-preview-ecg').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            populateModal(this);
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const bsModal = bootstrap.Modal.getOrCreateInstance(ecgModal);
+                bsModal.show();
+            } else {
+                ecgModal.classList.add('show');
+                ecgModal.style.display = 'block';
+                let backdrop = document.querySelector('.modal-backdrop');
+                if (!backdrop) {
+                    backdrop = document.createElement('div');
+                    backdrop.className = 'modal-backdrop fade show';
+                    document.body.appendChild(backdrop);
+                }
+            }
+        });
+    });
+
+    ecgModal.querySelectorAll('[data-bs-dismiss="modal"]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                const bsModal = bootstrap.Modal.getInstance(ecgModal);
+                if (bsModal) bsModal.hide();
+            } else {
+                ecgModal.classList.remove('show');
+                ecgModal.style.display = 'none';
+                const backdrop = document.querySelector('.modal-backdrop');
+                if (backdrop) backdrop.remove();
+            }
+        });
+    });
+});
 </script>
 
 <?php component("footer") ?>
