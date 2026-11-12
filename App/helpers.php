@@ -10,10 +10,10 @@ function app_name($default = "CardioWeb")
 }
 function home()
 {
-    $scheme = $_SERVER["REQUEST_SCHEME"] ?? ((isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== 'off') ? "https" : "http");
-    $host = $_SERVER["HTTP_HOST"] ?? ($_SERVER["SERVER_NAME"] ?? "localhost");
-    $url = trim(App::$entries["config"]["app"]["url"] ?? "", "/");
-    return rtrim($scheme . "://" . $host . "/" . $url, "/");
+    $scheme = $_SERVER["REQUEST_SCHEME"] ?? "https";
+    $host = $_SERVER["HTTP_HOST"] ?? "localhost";
+
+    return $scheme . "://" . $host;
 }
 
 function asset($path = null)
