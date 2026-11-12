@@ -79,7 +79,7 @@ class DiagnosisController extends Controller
     {
         // 1. Check file upload
         if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
-            $_SESSION['diagnose_error'] = "يرجى اختيار ملف تخطيط القلب (ECG) لرفعه.";
+            $_SESSION['diagnose_error'] = "Please select an ECG file to upload.";
             return redirect("diagnose");
         }
 
@@ -88,7 +88,7 @@ class DiagnosisController extends Controller
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
 
         if (!in_array($ext, $allowedExtensions)) {
-            $_SESSION['diagnose_error'] = "صيغة الملف غير مدعومة. الصيغ المسموحة هي: PNG, JPG, JPEG, PDF.";
+            $_SESSION['diagnose_error'] = "Unsupported file format. Allowed formats: PNG, JPG, JPEG, PDF.";
             return redirect("diagnose");
         }
 
@@ -102,7 +102,7 @@ class DiagnosisController extends Controller
         $destination = $uploadDir . $fileName;
 
         if (!move_uploaded_file($file['tmp_name'], $destination)) {
-            $_SESSION['diagnose_error'] = "فشل في حفظ الملف على الخادم.";
+            $_SESSION['diagnose_error'] = "Failed to save file on the server.";
             return redirect("diagnose");
         }
 
@@ -130,22 +130,22 @@ class DiagnosisController extends Controller
 
             $statusCode = $response->getStatusCode();
             if ($statusCode !== 200) {
-                $_SESSION['diagnose_error'] = "خادم نموذج الذكاء الاصطناعي استجاب برمز غير متوقع: $statusCode";
+                $_SESSION['diagnose_error'] = "AI prediction server responded with unexpected status code: $statusCode";
                 return redirect("diagnose");
             }
 
             $responseBody = (string) $response->getBody();
             $data = json_decode($responseBody, true);
         } catch (GuzzleException $e) {
-            $_SESSION['diagnose_error'] = "تعذر الاتصال بنموذج الذكاء الاصطناعي ($apiUrl): " . $e->getMessage();
+            $_SESSION['diagnose_error'] = "Unable to connect to AI prediction server ($apiUrl): " . $e->getMessage();
             return redirect("diagnose");
         } catch (\Throwable $e) {
-            $_SESSION['diagnose_error'] = "حدث خطأ غير متوقع أثناء معالجة الطلب: " . $e->getMessage();
+            $_SESSION['diagnose_error'] = "Unexpected error while processing request: " . $e->getMessage();
             return redirect("diagnose");
         }
 
         if (!$data || !isset($data['confidence'])) {
-            $_SESSION['diagnose_error'] = "استجابة غير متوقعة من خادم نموذج الذكاء الاصطناعي.";
+            $_SESSION['diagnose_error'] = "Unexpected response from AI prediction server.";
             return redirect("diagnose");
         }
 
@@ -154,9 +154,9 @@ class DiagnosisController extends Controller
         $allProbabilities = $data['all_probabilities'] ?? [];
 
         // 4. Check confidence requirement:
-        // في حال كانت الدقة اقل من 90 اعرض رسالة ب ان الصورة خاطئة
+        // If confidence is below 90%, report invalid ECG image
         if ($confidence < 90.0) {
-            $_SESSION['diagnose_invalid_image'] = "الصورة المدخلة غير صحيحة أو غير واضحة لتخطيط القلب (دقة النموذج: " . number_format($confidence, 1) . "% وهي أقل من 90%). يرجى التأكد من رفع صورة ECG واضحة ومطابقة للمعايير.";
+            $_SESSION['diagnose_invalid_image'] = "The uploaded image could not be verified as a valid ECG strip (AI confidence: " . number_format($confidence, 1) . "% is below 90%). Please upload a standard, clear ECG strip.";
             if (file_exists($destination)) {
                 @unlink($destination);
             }

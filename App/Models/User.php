@@ -24,6 +24,11 @@ class User extends Model
         return $this->password;
     }
 
+    public function isAdmin(): bool
+    {
+        return !empty($this->is_admin);
+    }
+
     public function profiles()
     {
         return $this->hasMany(Profile::class);

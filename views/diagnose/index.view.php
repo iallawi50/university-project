@@ -30,6 +30,9 @@ component("header", [
                 <li><a href="<?= home() ?>/profiles" class="landing-nav-link">Profiles</a></li>
                 <li><a href="<?= home() ?>/diagnose" class="landing-nav-link active">Analysis</a></li>
                 <li><a href="<?= home() ?>/statistics" class="landing-nav-link">Statistics</a></li>
+                <?php if (Auth::isAdmin()) : ?>
+                    <li><a href="<?= home() ?>/admin" class="landing-nav-link" style="color: #fbbf24; font-weight: 700;">Admin</a></li>
+                <?php endif; ?>
             <?php else : ?>
                 <li><a href="<?= home() ?>/diagnose" class="landing-nav-link active">Analysis</a></li>
             <?php endif; ?>
@@ -96,9 +99,9 @@ component("header", [
                 <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
             <div>
-                <h4 class="invalid-image-title">الصورة المدخلة غير صحيحة (Invalid ECG Image)</h4>
+                <h4 class="invalid-image-title">Invalid ECG Image</h4>
                 <p class="invalid-image-desc"><?= htmlspecialchars($invalidImageError) ?></p>
-                <p class="invalid-image-hint">تأكد من أن الصورة المرفوعة لتخطيط قلب كهربائي (12-Lead ECG) واضحة المعالم وذات دقة كافية ليتمكن نموذج الذكاء الاصطناعي من قراءتها بدقة لا تقل عن 90%.</p>
+                <p class="invalid-image-hint">Please make sure the uploaded image is a clear, standard 12-lead electrocardiogram strip with sufficient quality for the AI model to achieve at least 90% confidence.</p>
             </div>
         </div>
     <?php endif; ?>

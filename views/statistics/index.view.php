@@ -30,6 +30,9 @@ component("header", [
                 <li><a href="<?= home() ?>/profiles" class="landing-nav-link">Profiles</a></li>
                 <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Analysis</a></li>
                 <li><a href="<?= home() ?>/statistics" class="landing-nav-link active">Statistics</a></li>
+                <?php if (Auth::isAdmin()) : ?>
+                    <li><a href="<?= home() ?>/admin" class="landing-nav-link" style="color: #fbbf24; font-weight: 700;">Admin</a></li>
+                <?php endif; ?>
             <?php endif; ?>
         </ul>
 

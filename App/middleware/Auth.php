@@ -46,4 +46,25 @@ class Auth
             return redirect_home();
         }
     }
+
+    public static function isAdmin()
+    {
+        if (!self::check()) {
+            return false;
+        }
+        $userId = $_SESSION["user"]->id ?? null;
+        if (!$userId) {
+            return false;
+        }
+        $user = User::find($userId);
+        return $user && !empty($user->is_admin);
+    }
+
+    public static function admin()
+    {
+        self::auth();
+        if (!self::isAdmin()) {
+            return notauthorized("Admin access required.");
+        }
+    }
 }

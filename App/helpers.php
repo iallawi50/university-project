@@ -83,7 +83,7 @@ function notfound()
 }
 
 
-function notauthorized($msg = "غير مصرح")
+function notauthorized($msg = "Unauthorized")
 {
     $_SESSION["not-authorized"] = $msg;
     return redirect_home();

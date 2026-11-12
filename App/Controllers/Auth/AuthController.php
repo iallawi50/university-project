@@ -35,13 +35,13 @@ class AuthController extends Controller
 
         // Email Validate
         if (empty($email)) {
-            $data["errors"]["email"] = 'حقل البريد الإلكتروني فارغ';
+            $data["errors"]["email"] = 'Email field is required.';
             $send = false;
         } else if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $data["errors"]["email"] = 'صيغة البريد الإلكتروني غير صحيحة';
+            $data["errors"]["email"] = 'Invalid email format.';
             $send = false;
         } else if (User::find($email, "email")) {
-            $data["errors"]["email"] = 'البريد الإلكتروني مسجل بالفعل';
+            $data["errors"]["email"] = 'Email is already registered.';
             $send = false;
         }
 
@@ -49,13 +49,13 @@ class AuthController extends Controller
         // Password Validate
 
         if (empty($password)) {
-            $data["errors"]["password"] = 'حقل كلمة المرور فارغ';
+            $data["errors"]["password"] = 'Password field is required.';
             $send = false;
         } else if (strlen($password) < 8) {
-            $data["errors"]["password"] = 'كلمة المرور قصيرة , يجب ان تكون 8 او اطول';
+            $data["errors"]["password"] = 'Password must be at least 8 characters.';
             $send = false;
         } else if ($password != $confirmpassword) {
-            $data["errors"]["password"] = 'كلمة المرور وتأكيد كلمة المرور غير متطابقين';
+            $data["errors"]["password"] = 'Passwords do not match.';
             $send = false;
         }
 
@@ -101,13 +101,13 @@ class AuthController extends Controller
                     $_SESSION["user"] = $user;
                     return redirect("profiles");
                 } else {
-                    $data["errors"] = "البيانات المدخلة غير متطابقة مع سجلاتنا";
+                    $data["errors"] = "The provided credentials do not match our records.";
                 }
             } else {
-                $data["errors"] = "البيانات المدخلة غير متطابقة مع سجلاتنا";
+                $data["errors"] = "The provided credentials do not match our records.";
             }
         } else {
-            $data["errors"] = "لديك حقول فارغة";
+            $data["errors"] = "Please fill in all required fields.";
         }
 
         return view("auth/login", $data);

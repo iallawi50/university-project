@@ -41,7 +41,7 @@ class ProfileController extends Controller
         $errors = [];
 
         if (empty($name)) {
-            $errors["name"] = "يرجى كتابة اسم الملف الشخصي (Profile Name)";
+            $errors["name"] = "Profile name is required.";
         }
 
         if (!empty($errors)) {
@@ -65,7 +65,7 @@ class ProfileController extends Controller
             $_SESSION["active_profile"] = end($userProfiles);
         }
 
-        $_SESSION["profile_success"] = "تم إنشاء البروفايل بنجاح!";
+        $_SESSION["profile_success"] = "Profile created successfully!";
         return redirect("profiles");
     }
 
@@ -100,7 +100,7 @@ class ProfileController extends Controller
             if (isset($_SESSION["active_profile"]) && $_SESSION["active_profile"]->id == $profileId) {
                 unset($_SESSION["active_profile"]);
             }
-            $_SESSION["profile_success"] = "تم حذف البروفايل بنجاح";
+            $_SESSION["profile_success"] = "Profile deleted successfully!";
         }
 
         return redirect("profiles");

@@ -30,6 +30,9 @@ component("header", [
                 <li><a href="<?= home() ?>/profiles" class="landing-nav-link active">Profiles</a></li>
                 <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Analysis</a></li>
                 <li><a href="<?= home() ?>/statistics" class="landing-nav-link">Statistics</a></li>
+                <?php if (Auth::isAdmin()) : ?>
+                    <li><a href="<?= home() ?>/admin" class="landing-nav-link" style="color: #fbbf24; font-weight: 700;">Admin</a></li>
+                <?php endif; ?>
             <?php else : ?>
                 <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Try Analysis</a></li>
             <?php endif; ?>
@@ -196,7 +199,7 @@ component("header", [
 
                     <!-- Name -->
                     <div style="margin-bottom: 18px;">
-                        <label class="profile-form-label">Profile Name / اسم البروفايل *</label>
+                        <label class="profile-form-label">Profile Name *</label>
                         <div class="auth-input-pill">
                             <span class="auth-input-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -210,22 +213,22 @@ component("header", [
 
                     <!-- Relationship -->
                     <div style="margin-bottom: 18px;">
-                        <label class="profile-form-label">Relationship / صلة القرابة</label>
+                        <label class="profile-form-label">Relationship</label>
                         <select name="relationship" class="profile-select-pill">
-                            <option value="">Select Relationship (اختر صلة القرابة)</option>
-                            <option value="Self">Self (نفسي)</option>
-                            <option value="Parent">Parent (والد / والدة)</option>
-                            <option value="Child">Child (ابن / ابنة)</option>
-                            <option value="Spouse">Spouse (زوج / زوجة)</option>
-                            <option value="Sibling">Sibling (أخ / أخت)</option>
-                            <option value="Patient">Patient (مريض)</option>
-                            <option value="Other">Other (آخر)</option>
+                            <option value="">Select Relationship</option>
+                            <option value="Self">Self</option>
+                            <option value="Parent">Parent</option>
+                            <option value="Child">Child</option>
+                            <option value="Spouse">Spouse</option>
+                            <option value="Sibling">Sibling</option>
+                            <option value="Patient">Patient</option>
+                            <option value="Other">Other</option>
                         </select>
                     </div>
 
                     <!-- Gender -->
                     <div style="margin-bottom: 18px;">
-                        <label class="profile-form-label">Gender / الجنس</label>
+                        <label class="profile-form-label">Gender</label>
                         <div class="profile-gender-group">
                             <label style="cursor: pointer; margin: 0;">
                                 <input type="radio" name="gender" value="Male" class="profile-gender-input" checked>
@@ -235,7 +238,7 @@ component("header", [
                                         <line x1="19" y1="5" x2="13.6" y2="10.4"></line>
                                         <polyline points="19 9 19 5 15 5"></polyline>
                                     </svg>
-                                    <span>Male (ذكر)</span>
+                                    <span>Male</span>
                                 </span>
                             </label>
 
@@ -247,7 +250,7 @@ component("header", [
                                         <line x1="12" y1="14" x2="12" y2="21"></line>
                                         <line x1="9" y1="18" x2="15" y2="18"></line>
                                     </svg>
-                                    <span>Female (أنثى)</span>
+                                    <span>Female</span>
                                 </span>
                             </label>
                         </div>
@@ -255,7 +258,7 @@ component("header", [
 
                     <!-- Date of Birth -->
                     <div style="margin-bottom: 24px;">
-                        <label class="profile-form-label">Date of Birth / تاريخ الميلاد</label>
+                        <label class="profile-form-label">Date of Birth</label>
                         <div class="auth-input-pill">
                             <span class="auth-input-icon">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -265,7 +268,7 @@ component("header", [
                                     <line x1="3" y1="10" x2="21" y2="10"></line>
                                 </svg>
                             </span>
-                            <input type="date" name="date_of_birth" class="auth-input" style="color-scheme: dark;">
+                            <input type="date" name="date_of_birth" class="auth-input" lang="en" style="color-scheme: dark;">
                         </div>
                     </div>
 

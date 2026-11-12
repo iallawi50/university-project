@@ -4,8 +4,13 @@ use App\App;
 use App\Models\User;
 use App\Middleware\Auth;
 
-if (isset($_SESSION["user"]) && !User::find($_SESSION["user"]->id)) {
-  unset($_SESSION["user"]);
+if (isset($_SESSION["user"])) {
+  $freshUser = User::find($_SESSION["user"]->id);
+  if (!$freshUser) {
+    unset($_SESSION["user"]);
+  } else {
+    $_SESSION["user"]->is_admin = $freshUser->is_admin;
+  }
 }
 
 $isRtl = ($dir ?? 'rtl') === 'rtl';
@@ -56,6 +61,9 @@ $isRtl = ($dir ?? 'rtl') === 'rtl';
           <li><a href="<?= home() ?>/profiles" class="landing-nav-link">Profiles</a></li>
           <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Analysis</a></li>
           <li><a href="<?= home() ?>/statistics" class="landing-nav-link">Statistics</a></li>
+          <?php if (Auth::isAdmin()) : ?>
+            <li><a href="<?= home() ?>/admin" class="landing-nav-link" style="color: #fbbf24; font-weight: 700;">Admin</a></li>
+          <?php endif; ?>
         <?php else : ?>
           <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Try Analysis</a></li>
           <li><a href="<?= home() ?>#about" class="landing-nav-link">About</a></li>
