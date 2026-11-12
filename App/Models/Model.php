@@ -34,8 +34,12 @@ abstract class Model
             $class = new static;
 
             foreach ($data as $key => $value) {
-                if($key == "password")
-                {
+                if ($key == "password") {
+                    if (method_exists($class, "setPassword")) {
+                        $class->setPassword($value);
+                    } else {
+                        $class->password = $value;
+                    }
                     continue;
                 }
                 $class->$key = $value;

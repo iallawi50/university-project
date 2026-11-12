@@ -12,10 +12,20 @@ class User extends Model
     public $username;
     public $email;
     public $is_admin;
-    private $password;
+    protected $password;
     
+    public function setPassword($password)
+    {
+        $this->password = $password;
+    }
+
     public function getPassword()
     {
         return $this->password;
+    }
+
+    public function profiles()
+    {
+        return $this->hasMany(Profile::class);
     }
 }

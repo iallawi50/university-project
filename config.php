@@ -13,5 +13,8 @@ return [
         "DB_NAME" => $_ENV["DB_NAME"],
         "DB_USERNAME" => $_ENV["DB_USERNAME"],
         "DB_PASSWORD" => $_ENV["DB_PASSWORD"],
+    ],
+    "ai" => [
+        "base_url" => $_ENV["AI_API_BASE_URL"] ?? "http://172.20.10.3:8000"
     ]
 ];

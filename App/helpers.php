@@ -4,7 +4,7 @@ use App\App;
 use App\Middleware\Auth;
 
 
-function app_name($default = "Ali Framework")
+function app_name($default = "CardioWeb")
 {
     return App::$entries["config"]["app"]["name"] ?? $default;
 }
@@ -12,14 +12,26 @@ function home()
 {
     $scheme = $_SERVER["REQUEST_SCHEME"] ?? ((isset($_SERVER["HTTPS"]) && $_SERVER["HTTPS"] !== 'off') ? "https" : "http");
     $host = $_SERVER["HTTP_HOST"] ?? ($_SERVER["SERVER_NAME"] ?? "localhost");
-    $url = App::$entries["config"]["app"]["url"] ?? "";
-    return $scheme . "://" . $host . "/" . $url;
+    $url = trim(App::$entries["config"]["app"]["url"] ?? "", "/");
+    return rtrim($scheme . "://" . $host . "/" . $url, "/");
 }
 
 function asset($path = null)
 {
- 
-    return $path ? home() . "/public/" . $path : home() . "/public/";
+    if (!$path) {
+        return home() . "/public/";
+    }
+
+    $trimmed = ltrim($path, "/");
+    $cleanPath = explode("?", $trimmed)[0];
+    $filePath = dirname(__DIR__) . "/public/" . $cleanPath;
+
+    $version = "";
+    if (file_exists($filePath) && !str_contains($trimmed, "?")) {
+        $version = "?v=" . filemtime($filePath);
+    }
+
+    return home() . "/public/" . $trimmed . $version;
 }
 
 function view($VIEW_NAME, $data = null)
@@ -40,7 +52,9 @@ function component($COMPONENT_NAME, $data = null)
 
 function redirect($to)
 {
+    $to = ltrim($to, "/");
     header("Location: " . home() . "/" . $to);
+    exit;
 }
 
 function redirect_home()
@@ -50,7 +64,8 @@ function redirect_home()
 
 function back()
 {
-    header("Location: " . $_SERVER["HTTP_REFERER"]);
+    header("Location: " . ($_SERVER["HTTP_REFERER"] ?? (home() . "/")));
+    exit;
 }
 
 

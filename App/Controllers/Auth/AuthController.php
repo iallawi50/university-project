@@ -11,7 +11,7 @@ class AuthController extends Controller
 
     public function __construct()
     {
-        return $this->middleware("guest");
+        // Middleware is handled at the route level in web.php
     }
 
 
@@ -68,7 +68,7 @@ class AuthController extends Controller
             $user = User::find($email, "email");
             $_SESSION['user'] = $user;
 
-            return redirect_home();
+            return redirect("profiles");
         }
 
 
@@ -82,27 +82,24 @@ class AuthController extends Controller
 
     public function authentication()
     {
-
-
-
         $loginInput = strtolower(trim(Request::get("email") ?? Request::get("username") ?? ""));
         $password = Request::get("password");
         $user = User::find($loginInput, "email", "=");
         if (!$user) {
             $user = User::find($loginInput, "username", "=");
         }
+        
         $data = [
             "email" => $loginInput,
-            "username" => $loginInput,
         ];
 
         if (!empty($loginInput) && !empty($password)) {
-            $password = sha1($password);
+            $hashedPassword = sha1($password);
             if ($user) {
                 $userIdentifier = $user->email ?? $user->username ?? "";
-                if (strtolower($userIdentifier) == $loginInput && $user->getPassword() == $password) {
+                if (strtolower($userIdentifier) == $loginInput && $user->getPassword() == $hashedPassword) {
                     $_SESSION["user"] = $user;
-                    return redirect_home();
+                    return redirect("profiles");
                 } else {
                     $data["errors"] = "البيانات المدخلة غير متطابقة مع سجلاتنا";
                 }
@@ -113,7 +110,6 @@ class AuthController extends Controller
             $data["errors"] = "لديك حقول فارغة";
         }
 
-
         return view("auth/login", $data);
     }
 
@@ -121,6 +117,7 @@ class AuthController extends Controller
     public function logout()
     {
         unset($_SESSION["user"]);
+        unset($_SESSION["active_profile"]);
         return back();
     }
 }

@@ -1,5 +1,5 @@
 <?php component("header", [
-    "title" => "Welcome Back - " . app_name("Ali Framework"),
+    "title" => "Welcome Back - " . app_name(),
     "dir" => "ltr",
     "hide_nav" => true,
     "body_class" => "auth-page"
@@ -47,7 +47,7 @@
         </div>
 
         <button type="submit" class="auth-btn-signin">Sign in</button>
-
+<!-- 
         <div class="auth-divider">
             <span class="auth-divider-line"></span>
             <span class="auth-divider-text">or</span>
@@ -72,7 +72,7 @@
                 <rect x="12.5" y="12.5" width="9.5" height="9.5" />
             </svg>
             <span>Continue with Microsoft</span>
-        </button>
+        </button> -->
 
         <p class="auth-footer">
             Don't have an account ? <a href="<?= home() ?>/register" class="auth-signup-link">Sign Up</a>

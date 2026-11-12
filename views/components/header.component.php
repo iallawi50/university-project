@@ -18,7 +18,7 @@ $isRtl = ($dir ?? 'rtl') === 'rtl';
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><?= $title ?? app_name("Ali Framework") ?></title>
+  <title><?= $title ?? app_name() ?></title>
   <?php if ($isRtl) : ?>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.rtl.min.css" integrity="sha384-nU14brUcp6StFntEOOEBvcJm4huWjB0OcIeQ3fltAfSmuZFrkAif0T+UtNGlKKQv" crossorigin="anonymous">
   <?php else : ?>
@@ -27,49 +27,55 @@ $isRtl = ($dir ?? 'rtl') === 'rtl';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="<?= asset("logo.png") ?>">
   <link rel="stylesheet" href="<?= asset("css/app.css") ?>">
+  <?php if (!empty($styles)) : ?>
+    <?php foreach ((array)$styles as $style) : ?>
+      <link rel="stylesheet" href="<?= asset($style) ?>">
+    <?php endforeach; ?>
+  <?php endif; ?>
 </head>
 
 <body dir="<?= $isRtl ? 'rtl' : 'ltr' ?>" class="<?= $body_class ?? '' ?>">
   <?php if (!($hide_nav ?? false)) : ?>
-  <nav class="navbar navbar-expand-lg bg-body-tertiary">
-    <div class="container">
-      <a class="navbar-brand" href="<?= home() ?>"><?= app_name("Ali Framework") ?></a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse flex-row-reverse navbar-collapse" id="navbarNavDropdown">
-        <ul class="navbar-nav">
-          <li class="nav-item">
-            <a class="nav-link active" aria-current="page" href="<?= home() ?>">الرئيسية</a>
-          </li>
+  <header class="landing-navbar">
+    <div class="landing-nav-container">
+      <a href="<?= home() ?>" class="landing-brand">
+        <span class="landing-brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+            <polyline points="3.22 12 7.5 12 9.5 8 13.5 16 15.5 12 20.78 12" stroke="#ffffff" stroke-width="2"></polyline>
+          </svg>
+        </span>
+        <span><?= app_name() ?></span>
+      </a>
 
-          <?php if (Auth::check()) : ?>
+      <ul class="landing-nav-links">
+        <li><a href="<?= home() ?>" class="landing-nav-link">Home</a></li>
+        <?php if (Auth::check()) : ?>
+          <li><a href="<?= home() ?>/profiles" class="landing-nav-link">Profiles</a></li>
+          <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Analysis</a></li>
+          <li><a href="<?= home() ?>/statistics" class="landing-nav-link">Statistics</a></li>
+        <?php else : ?>
+          <li><a href="<?= home() ?>/diagnose" class="landing-nav-link">Try Analysis</a></li>
+          <li><a href="<?= home() ?>#about" class="landing-nav-link">About</a></li>
+          <li><a href="<?= home() ?>#how-it-work" class="landing-nav-link">How it works</a></li>
+        <?php endif; ?>
+      </ul>
 
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                حسابي
-              </a>
-              <ul class="dropdown-menu">
-                <form action="<?= home() ?>/logout" method="post" id="logout">
-                  <li class="dropdown-item pointer" role="button" onclick="logout.submit()">تسجيل خروج</li>
-                </form>
-              </ul>
-            <?php else : ?>
-
-            <li class="nav-item dropdown">
-              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                تسجيل
-              </a>
-              <ul class="dropdown-menu">
-                <li><a class="dropdown-item" href="<?= home() ?>/login">تسجيل دخول</a></li>
-                <li><a class="dropdown-item" href="<?= home() ?>/register">تسجيل جديد</a></li>
-              </ul>
-            <?php endif ?>
-        </ul>
+      <div class="landing-nav-actions">
+        <?php if (Auth::check()) : ?>
+          <a href="<?= home() ?>/profiles" class="btn-nav-login">Profiles</a>
+          <form action="<?= home() ?>/logout" method="post" style="margin: 0;">
+            <button type="submit" class="btn-nav-signup" style="background: none; border: none; cursor: pointer;">Sign Out</button>
+          </form>
+        <?php else : ?>
+          <a href="<?= home() ?>/login" class="btn-nav-login">Login</a>
+          <a href="<?= home() ?>/register" class="btn-nav-signup">Sign Up</a>
+        <?php endif; ?>
       </div>
     </div>
-  </nav>
+  </header>
   <?php endif; ?>
 
   <?php

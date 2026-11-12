@@ -6,6 +6,9 @@ use App\Core\Route;
 use App\Core\Request;
 use App\Controllers\AuthController;
 use App\Controllers\HomeController;
+use App\Controllers\ProfileController;
+use App\Controllers\DiagnosisController;
+use App\Controllers\StatisticsController;
 
 Route::make()
 ->get("", [HomeController::class, "index"])
@@ -15,6 +18,16 @@ Route::make()
 ->get("login", [AuthController::class, "login"], "guest")
 ->post("login", [AuthController::class, "authentication"], "guest")
 ->post("logout", [AuthController::class, "logout"], "auth")
-
+// Profiles
+->get("profiles", [ProfileController::class, "index"], "auth")
+->post("profiles", [ProfileController::class, "store"], "auth")
+->post("profiles/select", [ProfileController::class, "select"], "auth")
+->post("profiles/delete", [ProfileController::class, "delete"], "auth")
+// Diagnosis
+->get("diagnose", [DiagnosisController::class, "index"])
+->post("diagnose", [DiagnosisController::class, "predict"])
+// Statistics
+->get("statistics", [StatisticsController::class, "index"], "auth")
+->get("statistics/report", [StatisticsController::class, "report"], "auth")
 
 ->resolve(Request::uri(), Request::method());
