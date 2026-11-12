@@ -16,23 +16,27 @@ function home()
     return $scheme . "://" . $host;
 }
 
+
 function asset($path = null)
 {
     if (!$path) {
-        return home() . "/public/";
+        return home() . "/";
     }
 
     $trimmed = ltrim($path, "/");
     $cleanPath = explode("?", $trimmed)[0];
+
     $filePath = dirname(__DIR__) . "/public/" . $cleanPath;
 
     $version = "";
+
     if (file_exists($filePath) && !str_contains($trimmed, "?")) {
         $version = "?v=" . filemtime($filePath);
     }
 
-    return home() . "/public/" . $trimmed . $version;
+    return home() . "/" . $trimmed . $version;
 }
+
 
 function view($VIEW_NAME, $data = null)
 {
