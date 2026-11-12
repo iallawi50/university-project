@@ -37,5 +37,6 @@ Route::make()
 ->post("admin/users/delete", [AdminController::class, "deleteUser"], "admin")
 ->post("admin/profiles/update", [AdminController::class, "updateProfile"], "admin")
 ->post("admin/profiles/delete", [AdminController::class, "deleteProfile"], "admin")
+->post("admin/profiles/create", [AdminController::class, "createProfile"], "admin")
 
 ->resolve(Request::uri(), Request::method());

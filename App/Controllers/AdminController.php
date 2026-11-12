@@ -27,16 +27,31 @@ class AdminController extends Controller
         $totalUsers = count($users);
         $totalProfiles = count($profiles);
 
-        // Preload profiles count per user for fast table rendering
+        // Group profiles by user ID
+        $profilesByUser = [];
         $userProfileCounts = [];
         foreach ($profiles as $profile) {
             $uId = $profile->user_id;
             $userProfileCounts[$uId] = ($userProfileCounts[$uId] ?? 0) + 1;
+            $owner = $profile->user();
+            $profilesByUser[$uId][] = [
+                'id'            => $profile->id,
+                'name'          => $profile->name,
+                'relationship'  => $profile->relationship ?? 'Self',
+                'gender'        => $profile->gender ?? 'Not specified',
+                'date_of_birth' => $profile->date_of_birth,
+                'age'           => $profile->getAge(),
+                'initials'      => $profile->getInitials(),
+                'user_id'       => $profile->user_id,
+                'owner_email'   => $owner ? $owner->email : 'N/A',
+                'created_at'    => date("M j, Y", strtotime($profile->created_at ?? 'now'))
+            ];
         }
 
         return view("admin/index", [
             'users'             => $users,
             'profiles'          => $profiles,
+            'profilesByUser'    => $profilesByUser,
             'totalUsers'        => $totalUsers,
             'totalProfiles'     => $totalProfiles,
             'totalAdmins'       => $totalAdmins,
@@ -165,6 +180,40 @@ class AdminController extends Controller
         return redirect("admin?tab=users");
     }
 
+    public function createProfile()
+    {
+        Auth::admin();
+
+        $name = trim(Request::get("name") ?? "");
+        $userId = Request::get("user_id");
+        $relationship = trim(Request::get("relationship") ?? "");
+        $gender = trim(Request::get("gender") ?? "");
+        $dob = Request::get("date_of_birth");
+        $redirectTab = Request::get("redirect_tab", "users");
+
+        if (empty($name) || empty($userId)) {
+            $_SESSION['admin_error'] = "Profile Name and User Owner are required.";
+            return redirect("admin?tab=" . $redirectTab);
+        }
+
+        $owner = User::find($userId);
+        if (!$owner) {
+            $_SESSION['admin_error'] = "Selected user account does not exist.";
+            return redirect("admin?tab=" . $redirectTab);
+        }
+
+        Profile::create([
+            'name'          => $name,
+            'relationship'  => !empty($relationship) ? $relationship : null,
+            'gender'        => !empty($gender) ? $gender : null,
+            'date_of_birth' => !empty($dob) ? $dob : null,
+            'user_id'       => $userId
+        ]);
+
+        $_SESSION['admin_success'] = "New profile '$name' was successfully created for {$owner->email}.";
+        return redirect("admin?tab=" . $redirectTab);
+    }
+
     public function updateProfile()
     {
         Auth::admin();
@@ -175,17 +224,18 @@ class AdminController extends Controller
         $gender = trim(Request::get("gender") ?? "");
         $dob = Request::get("date_of_birth");
         $userId = Request::get("user_id");
+        $redirectTab = Request::get("redirect_tab", "profiles");
 
         if (empty($profileId) || empty($name)) {
             $_SESSION['admin_error'] = "Profile ID and Profile Name are required.";
-            return redirect("admin?tab=profiles");
+            return redirect("admin?tab=" . $redirectTab);
         }
 
         // Validate user owner
         $owner = User::find($userId);
         if (!$owner) {
             $_SESSION['admin_error'] = "Selected owner user account does not exist.";
-            return redirect("admin?tab=profiles");
+            return redirect("admin?tab=" . $redirectTab);
         }
 
         Profile::update($profileId, [
@@ -197,7 +247,7 @@ class AdminController extends Controller
         ]);
 
         $_SESSION['admin_success'] = "Profile #$profileId ('$name') has been updated successfully.";
-        return redirect("admin?tab=profiles");
+        return redirect("admin?tab=" . $redirectTab);
     }
 
     public function deleteProfile()
@@ -205,10 +255,11 @@ class AdminController extends Controller
         Auth::admin();
 
         $profileId = Request::get("profile_id");
+        $redirectTab = Request::get("redirect_tab", "profiles");
 
         if (empty($profileId)) {
             $_SESSION['admin_error'] = "Invalid profile specified.";
-            return redirect("admin?tab=profiles");
+            return redirect("admin?tab=" . $redirectTab);
         }
 
         $profile = Profile::find($profileId);
@@ -217,6 +268,6 @@ class AdminController extends Controller
             $_SESSION['admin_success'] = "Profile #$profileId ('{$profile->name}') was permanently deleted.";
         }
 
-        return redirect("admin?tab=profiles");
+        return redirect("admin?tab=" . $redirectTab);
     }
 }
