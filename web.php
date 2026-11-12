@@ -1,6 +1,6 @@
 <?php
 
-require "./__init.php";
+require __DIR__ . "/__init.php";
 
 use App\Core\Route;
 use App\Core\Request;

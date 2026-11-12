@@ -2,7 +2,7 @@
 
 use App\Models\User;
 
-require "./vendor/autoload.php";
+require __DIR__ . "/vendor/autoload.php";
 session_start();
 
 
@@ -12,7 +12,7 @@ use Symfony\Component\Dotenv\Dotenv;
 
 $dotenv = new Dotenv();
 $dotenv->load(__DIR__ . '/.env');
-App::set("config", require "config.php");
+App::set("config", require __DIR__ . "/config.php");
 
 
 // // create a log channel

@@ -41,10 +41,10 @@ class Route
             if (is_array($method)) {
                 $this->callAction(...$method);
             } else {
-                require "views/$method.view.php";
+                require dirname(__DIR__, 2) . "/views/$method.view.php";
             }
         } else {
-            require "404.php";
+            require dirname(__DIR__, 2) . "/404.php";
         }
     }
 

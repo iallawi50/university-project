@@ -39,7 +39,11 @@ function view($VIEW_NAME, $data = null)
     if ($data) {
         extract($data);
     }
-    require "./views/$VIEW_NAME.view.php";
+    $file = dirname(__DIR__) . "/views/$VIEW_NAME.view.php";
+    if (!file_exists($file) && file_exists(dirname(__DIR__) . "/views/" . ucfirst($VIEW_NAME) . ".view.php")) {
+        $file = dirname(__DIR__) . "/views/" . ucfirst($VIEW_NAME) . ".view.php";
+    }
+    require $file;
 }
 
 function component($COMPONENT_NAME, $data = null)
@@ -47,7 +51,7 @@ function component($COMPONENT_NAME, $data = null)
     if ($data) {
         extract($data);
     }
-    require "./views/components/$COMPONENT_NAME.component.php";
+    require dirname(__DIR__) . "/views/components/$COMPONENT_NAME.component.php";
 }
 
 function redirect($to)
