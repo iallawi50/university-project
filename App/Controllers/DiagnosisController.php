@@ -155,14 +155,14 @@ class DiagnosisController extends Controller
 
         // 4. Check confidence requirement:
         // If confidence is below 90%, report invalid ECG image
-        if ($confidence < 90.0) {
-            $_SESSION['diagnose_invalid_image'] = "The uploaded image could not be verified as a valid ECG strip (AI confidence: " . number_format($confidence, 1) . "% is below 90%). Please upload a standard, clear ECG strip.";
-            if (file_exists($destination)) {
-                @unlink($destination);
-            }
-            unset($_SESSION['diagnose_image']);
-            return redirect("diagnose");
-        }
+        // if ($confidence < 90.0) {
+        //     $_SESSION['diagnose_invalid_image'] = "The uploaded image could not be verified as a valid ECG strip (AI confidence: " . number_format($confidence, 1) . "% is below 90%). Please upload a standard, clear ECG strip.";
+        //     if (file_exists($destination)) {
+        //         @unlink($destination);
+        //     }
+        //     unset($_SESSION['diagnose_image']);
+        //     return redirect("diagnose");
+        // }
 
         // 5. If confidence >= 90, store result
         $_SESSION['diagnose_result'] = $data;
