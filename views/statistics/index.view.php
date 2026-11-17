@@ -320,7 +320,7 @@ component("header", [
             <!-- Charts Section (Grid of 3 Chart.js Canvases) -->
             <div class="stats-charts-grid">
 
-                <!-- Chart 1: Doughnut Chart (Diagnoses Distribution) -->
+                <!-- Chart 1: Pie Chart (Diagnoses Distribution) -->
                 <div class="stats-chart-card">
                     <div class="stats-chart-header">
                         <div>
@@ -329,7 +329,7 @@ component("header", [
                         </div>
                     </div>
                     <div class="stats-chart-canvas-wrap">
-                        <canvas id="diagnosesDoughnutChart"></canvas>
+                        <canvas id="diagnosesPieChart"></canvas>
                     </div>
                 </div>
 
@@ -529,6 +529,7 @@ component("header", [
 
 <!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
 
 <?php if (!empty($stats) && $stats['total'] > 0) : ?>
 <script>
@@ -538,6 +539,14 @@ document.addEventListener('DOMContentLoaded', function () {
     Chart.defaults.color = '#94a3b8';
     Chart.defaults.font.family = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     Chart.defaults.font.size = 12;
+
+    // Disable datalabels plugin by default so it only appears on charts that explicitly enable it (e.g. Pie chart)
+    if (typeof ChartDataLabels !== 'undefined') {
+        Chart.register(ChartDataLabels);
+        if (Chart.defaults.plugins && Chart.defaults.plugins.datalabels) {
+            Chart.defaults.plugins.datalabels.display = false;
+        }
+    }
 
     const tooltipConfig = {
         backgroundColor: '#0f172a',
@@ -551,20 +560,70 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     // -------------------------------------------------------------
-    // 1. Doughnut Chart: Diagnoses Distribution
+    // 1. Pie Chart: Diagnoses Distribution with Slice Percentages
     // -------------------------------------------------------------
-    const doughnutCtx = document.getElementById('diagnosesDoughnutChart');
-    if (doughnutCtx) {
-        new Chart(doughnutCtx, {
-            type: 'doughnut',
+    const pieCtx = document.getElementById('diagnosesPieChart') || document.getElementById('diagnosesDoughnutChart');
+    if (pieCtx) {
+        const pieLabels = <?= json_encode($stats['pie']['labels'] ?? $stats['doughnut']['labels']) ?>;
+        const pieData = <?= json_encode($stats['pie']['data'] ?? $stats['doughnut']['data']) ?>;
+        const pieColors = <?= json_encode($stats['pie']['colors'] ?? $stats['doughnut']['colors']) ?>;
+        const totalTests = pieData.reduce((acc, val) => acc + Number(val || 0), 0);
+
+        // Fallback custom plugin in case ChartDataLabels CDN is unavailable
+        const pieSlicePercentagesFallbackPlugin = {
+            id: 'pieSlicePercentagesFallback',
+            afterDraw(chart) {
+                if (typeof ChartDataLabels !== 'undefined') return;
+                const { ctx } = chart;
+                const dataset = chart.data.datasets[0];
+                if (!dataset) return;
+                const total = dataset.data.reduce((acc, val) => acc + Number(val || 0), 0);
+                if (total === 0) return;
+
+                const meta = chart.getDatasetMeta(0);
+                if (!meta || !meta.data) return;
+
+                ctx.save();
+                ctx.font = 'bold 13px "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                meta.data.forEach((element, i) => {
+                    const val = Number(dataset.data[i] || 0);
+                    if (val <= 0) return;
+                    const pct = ((val / total) * 100).toFixed(1) + '%';
+                    const pos = typeof element.tooltipPosition === 'function' 
+                        ? element.tooltipPosition() 
+                        : (typeof element.getCenterPoint === 'function' ? element.getCenterPoint() : null);
+                    if (pos) {
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+                        ctx.shadowBlur = 6;
+                        ctx.shadowOffsetX = 0;
+                        ctx.shadowOffsetY = 1;
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillText(pct, pos.x, pos.y);
+                    }
+                });
+                ctx.restore();
+            }
+        };
+
+        const piePlugins = [pieSlicePercentagesFallbackPlugin];
+        if (typeof ChartDataLabels !== 'undefined') {
+            piePlugins.push(ChartDataLabels);
+        }
+
+        new Chart(pieCtx, {
+            type: 'pie',
+            plugins: piePlugins,
             data: {
-                labels: <?= json_encode($stats['doughnut']['labels']) ?>,
+                labels: pieLabels,
                 datasets: [{
-                    data: <?= json_encode($stats['doughnut']['data']) ?>,
-                    backgroundColor: <?= json_encode($stats['doughnut']['colors']) ?>,
+                    data: pieData,
+                    backgroundColor: pieColors,
                     borderColor: '#141f30',
                     borderWidth: 3,
-                    hoverOffset: 6
+                    hoverOffset: 8
                 }]
             },
             options: {
@@ -576,12 +635,43 @@ document.addEventListener('DOMContentLoaded', function () {
                         labels: {
                             padding: 18,
                             usePointStyle: true,
-                            boxWidth: 8
+                            boxWidth: 8,
+                            color: '#cbd5e1'
                         }
                     },
-                    tooltip: tooltipConfig
-                },
-                cutout: '68%'
+                    tooltip: {
+                        ...tooltipConfig,
+                        callbacks: {
+                            label: function (context) {
+                                const label = context.label || '';
+                                const value = Number(context.parsed || 0);
+                                const pct = totalTests > 0 ? ((value / totalTests) * 100).toFixed(1) : '0.0';
+                                return ` ${label}: ${value} tests (${pct}%)`;
+                            }
+                        }
+                    },
+                    datalabels: {
+                        display: function (context) {
+                            const val = Number(context.dataset.data[context.dataIndex] || 0);
+                            return val > 0;
+                        },
+                        formatter: function (value) {
+                            const val = Number(value || 0);
+                            if (val <= 0 || totalTests <= 0) return '';
+                            return ((val / totalTests) * 100).toFixed(1) + '%';
+                        },
+                        color: '#ffffff',
+                        font: {
+                            family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+                            weight: '700',
+                            size: 13
+                        },
+                        textShadowColor: 'rgba(0, 0, 0, 0.85)',
+                        textShadowBlur: 6,
+                        textShadowOffsetX: 0,
+                        textShadowOffsetY: 1
+                    }
+                }
             }
         });
     }

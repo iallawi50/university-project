@@ -266,6 +266,16 @@ class StatisticsController extends Controller
             "abnormalRiskCount" => $abnormalRiskCount,
             "normalRatio" => $normalRatio,
             // Chart.js JSON-ready data:
+            "pie" => [
+                "labels" => ["Normal Rhythm", "Abnormal", "History of MI", "Myocardial Infarction (MI)"],
+                "data" => [
+                    $countsByClass["Normal"],
+                    $countsByClass["Abnormal"],
+                    $countsByClass["History_MI"],
+                    $countsByClass["MI"]
+                ],
+                "colors" => ["#10b981", "#f59e0b", "#38bdf8", "#ef4444"]
+            ],
             "doughnut" => [
                 "labels" => ["Normal Rhythm", "Abnormal", "History of MI", "Myocardial Infarction (MI)"],
                 "data" => [
