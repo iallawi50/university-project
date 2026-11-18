@@ -54,6 +54,18 @@ class AuthController extends Controller
         } else if (strlen($password) < 8) {
             $data["errors"]["password"] = 'Password must be at least 8 characters.';
             $send = false;
+        } else if (!preg_match('/[A-Z]/', $password)) {
+            $data["errors"]["password"] = 'Password must contain at least one uppercase letter.';
+            $send = false;
+        } else if (!preg_match('/[a-z]/', $password)) {
+            $data["errors"]["password"] = 'Password must contain at least one lowercase letter.';
+            $send = false;
+        } else if (!preg_match('/[0-9]/', $password)) {
+            $data["errors"]["password"] = 'Password must contain at least one number.';
+            $send = false;
+        } else if (!preg_match('/[^a-zA-Z0-9]/', $password)) {
+            $data["errors"]["password"] = 'Password must contain at least one special character.';
+            $send = false;
         } else if ($password != $confirmpassword) {
             $data["errors"]["password"] = 'Passwords do not match.';
             $send = false;
