@@ -61,6 +61,8 @@ component("header", [
         <h1 class="diagnose-title">
             <?php if ($isGuest) : ?>
                 Try ECG Analysis as a Guest
+            <?php elseif ($guestMode) : ?>
+                ECG Analysis (Guest Mode)
             <?php elseif ($activeProfile) : ?>
                 ECG Analysis for <?= htmlspecialchars($activeProfile->name) ?>
             <?php else : ?>
@@ -68,17 +70,52 @@ component("header", [
             <?php endif; ?>
         </h1>
         <p class="diagnose-subtitle">
-            Upload an ECG file to see a sample analysis using our AI model.
+            <?php if ($guestMode) : ?>
+                Running in guest mode. Results will be analyzed by our AI model but will not be saved to the database.
+            <?php else : ?>
+                Upload an ECG file to perform deep learning waveform analysis.
+            <?php endif; ?>
         </p>
 
-        <?php if (!$isGuest && $activeProfile) : ?>
-            <div class="profile-active-bar">
-                <span>Active Profile:</span>
-                <span class="profile-active-name"><?= htmlspecialchars($activeProfile->name) ?></span>
-                <?php if (!empty($activeProfile->relationship)) : ?>
-                    <span>(<?= htmlspecialchars($activeProfile->relationship) ?>)</span>
+        <?php if (!$isGuest) : ?>
+            <div class="profile-active-bar" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px;">
+                <?php if ($guestMode) : ?>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; color: #f59e0b; font-weight: 700; font-size: 13.5px;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <line x1="12" y1="8" x2="12" y2="12"></line>
+                            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                        </svg>
+                        Guest Mode (Unsaved)
+                    </span>
+                    <?php if ($hasProfiles) : ?>
+                        <span style="color: #475569;">&bull;</span>
+                        <a href="<?= home() ?>/diagnose?mode=profile" class="profile-switch-link" style="color: #00bfa5; font-weight: 600;">&larr; Switch to Profile Mode</a>
+                    <?php else : ?>
+                        <span style="color: #475569;">&bull;</span>
+                        <a href="<?= home() ?>/profiles" class="profile-switch-link" style="color: #00bfa5; font-weight: 600;">+ Create Profile to Save Records</a>
+                    <?php endif; ?>
+                <?php elseif ($activeProfile) : ?>
+                    <span>Active Profile:</span>
+                    <?php if (count($userProfiles) > 1) : ?>
+                        <select onchange="window.location.href = '<?= home() ?>/diagnose?profile_id=' + this.value" class="profile-select-dropdown">
+                            <?php foreach ($userProfiles as $p) : ?>
+                                <option value="<?= $p->id ?>" <?= $p->id == $activeProfile->id ? 'selected' : '' ?>>
+                                    <?= htmlspecialchars($p->name) ?><?= !empty($p->relationship) ? ' (' . htmlspecialchars($p->relationship) . ')' : '' ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    <?php else : ?>
+                        <span class="profile-active-name"><?= htmlspecialchars($activeProfile->name) ?></span>
+                        <?php if (!empty($activeProfile->relationship)) : ?>
+                            <span style="color: #94a3b8;">(<?= htmlspecialchars($activeProfile->relationship) ?>)</span>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <span style="color: #475569;">&bull;</span>
+                    <a href="<?= home() ?>/profiles" class="profile-switch-link">Manage Profiles &rarr;</a>
+                    <span style="color: #475569;">&bull;</span>
+                    <a href="<?= home() ?>/diagnose?mode=guest" class="profile-switch-link" style="color: #f59e0b; font-weight: 600;" title="Analyze as guest without saving to medical history">Try as Guest (Unsaved)</a>
                 <?php endif; ?>
-                <a href="<?= home() ?>/profiles" class="profile-switch-link">Switch Profile &rarr;</a>
             </div>
         <?php endif; ?>
     </div>
@@ -106,43 +143,82 @@ component("header", [
         </div>
     <?php endif; ?>
 
-    <!-- Upload Dropzone Card -->
-    <form action="<?= home() ?>/diagnose" method="post" enctype="multipart/form-data" id="ecgUploadForm">
-        <div class="diagnose-dropzone" id="dropzone">
-            <!-- Loading Overlay -->
-            <div class="diagnose-loading-overlay" id="loadingOverlay">
-                <div class="diagnose-spinner"></div>
-                <h4 style="color: #ffffff; font-size: 18px; margin: 0 0 6px 0;">Analyzing ECG with AI Model...</h4>
-                <p style="color: #8fa0b5; font-size: 13.5px; margin: 0;">Evaluating waveforms and cardiac intervals...</p>
-            </div>
-
-            <!-- Cloud Upload Icon -->
-            <svg class="diagnose-cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
-                <path d="M12 13v6"></path>
-                <path d="m9 16 3-3 3 3"></path>
-            </svg>
-
-            <h3 class="diagnose-drag-text">Drag and drop your ECG file here</h3>
-            <p class="diagnose-or-text">or</p>
-
-            <label for="ecgFileInput" class="btn-choose-file">
-                Choose File
-            </label>
-            <input type="file" name="file" id="ecgFileInput" accept=".png, .jpg, .jpeg, .pdf" style="display: none;">
-
-            <p class="diagnose-formats">Supported formats : PDF , PNG , JPG</p>
-
-            <div class="diagnose-note">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="16" x2="12" y2="12"></line>
-                    <line x1="12" y1="8" x2="12.01" y2="8"></line>
+    <?php if (!$isGuest && !$hasProfiles && !$guestMode) : ?>
+        <!-- Profile Required State for Logged-In Users with 0 Profiles -->
+        <div class="diagnose-profile-required-card">
+            <div class="diagnose-profile-required-icon">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <line x1="19" y1="8" x2="19" y2="14"></line>
+                    <line x1="22" y1="11" x2="16" y2="11"></line>
                 </svg>
-                <span>Note: Results are generated by an AI model and may contain errors. This tool does not replace professional medical advice, clinical diagnosis, or consultation with a certified doctor.</span>
+            </div>
+            <h3 class="diagnose-profile-required-title">Patient Profile Required</h3>
+            <p class="diagnose-profile-required-desc">
+                To perform an ECG analysis under your account and permanently record diagnostic findings in your medical history, you must first create a patient profile. You can also proceed using guest mode to test the AI without saving.
+            </p>
+            <div class="diagnose-profile-required-actions">
+                <a href="<?= home() ?>/profiles" class="btn-primary-action">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 5v14M5 12h14"></path>
+                    </svg>
+                    <span>Create Patient Profile</span>
+                </a>
+                <a href="<?= home() ?>/diagnose?mode=guest" class="btn-secondary-action">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="8" x2="12" y2="12"></line>
+                        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                    </svg>
+                    <span>Analyze as Guest (Unsaved)</span>
+                </a>
             </div>
         </div>
-    </form>
+    <?php else : ?>
+        <!-- Upload Dropzone Card -->
+        <form action="<?= home() ?>/diagnose" method="post" enctype="multipart/form-data" id="ecgUploadForm">
+            <input type="hidden" name="guest_mode" value="<?= $guestMode ? '1' : '0' ?>">
+            <?php if ($activeProfile && !$guestMode) : ?>
+                <input type="hidden" name="profile_id" value="<?= $activeProfile->id ?>">
+            <?php endif; ?>
+
+            <div class="diagnose-dropzone" id="dropzone">
+                <!-- Loading Overlay -->
+                <div class="diagnose-loading-overlay" id="loadingOverlay">
+                    <div class="diagnose-spinner"></div>
+                    <h4 style="color: #ffffff; font-size: 18px; margin: 0 0 6px 0;">Analyzing ECG with AI Model...</h4>
+                    <p style="color: #8fa0b5; font-size: 13.5px; margin: 0;">Evaluating waveforms and cardiac intervals...</p>
+                </div>
+
+                <!-- Cloud Upload Icon -->
+                <svg class="diagnose-cloud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path>
+                    <path d="M12 13v6"></path>
+                    <path d="m9 16 3-3 3 3"></path>
+                </svg>
+
+                <h3 class="diagnose-drag-text">Drag and drop your ECG file here</h3>
+                <p class="diagnose-or-text">or</p>
+
+                <label for="ecgFileInput" class="btn-choose-file">
+                    Choose File
+                </label>
+                <input type="file" name="file" id="ecgFileInput" accept=".png, .jpg, .jpeg, .pdf" style="display: none;">
+
+                <p class="diagnose-formats">Supported formats : PDF , PNG , JPG</p>
+
+                <div class="diagnose-note">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                    </svg>
+                    <span>Note: Results are generated by an AI model and may contain errors. This tool does not replace professional medical advice, clinical diagnosis, or consultation with a certified doctor.</span>
+                </div>
+            </div>
+        </form>
+    <?php endif; ?>
 
     <!-- Results Section -->
     <div class="diagnose-results-wrap">
@@ -213,14 +289,17 @@ component("header", [
 
                     <!-- Row 3: Status / Storage -->
                     <div class="diagnose-result-card-row">
-                        <svg class="diagnose-row-icon text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="diagnose-row-icon <?= (!empty($resultWasGuest) || $guestMode) ? 'text-warning' : 'text-success' ?>" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
                             <polyline points="22 4 12 14.01 9 11.01"></polyline>
                         </svg>
                         <div>
-                            <?php if (!$isGuest && $activeProfile) : ?>
+                            <?php if (empty($resultWasGuest) && !$guestMode && $activeProfile) : ?>
                                 <h4 class="diagnose-row-title">Saved to <?= htmlspecialchars($activeProfile->name) ?>'s Records</h4>
-                                <p class="diagnose-row-subtitle">This diagnosis is stored permanently under this patient profile.</p>
+                                <p class="diagnose-row-subtitle">This diagnosis is permanently recorded under this patient profile in your database.</p>
+                            <?php elseif (!$isGuest) : ?>
+                                <h4 class="diagnose-row-title" style="color: #fbbf24;">Guest Analysis Complete (Unsaved)</h4>
+                                <p class="diagnose-row-subtitle">This analysis was performed in guest mode and was <strong>not saved to the database</strong>. <a href="<?= home() ?>/diagnose?mode=profile" style="color: #00bfa5; font-weight: 600;">Switch to Profile Mode</a> to save future analyses.</p>
                             <?php else : ?>
                                 <h4 class="diagnose-row-title">Guest Analysis Complete</h4>
                                 <p class="diagnose-row-subtitle"><a href="<?= home() ?>/register" style="color: #00bfa5;">Sign up</a> to save and track your history across multiple profiles.</p>

@@ -18,32 +18,66 @@ class DiagnosisController extends Controller
         $activeProfile = null;
         $userProfiles = [];
         $recentDiagnoses = [];
+        $isLoggedIn = Auth::check();
+        $guestMode = !$isLoggedIn;
 
-        if (Auth::check()) {
+        if ($isLoggedIn) {
             $userId = $_SESSION["user"]->id;
             $userProfiles = QueryBuilder::select("profiles", ["user_id", "=", $userId], false, Profile::class);
 
-            if (isset($_SESSION["active_profile"])) {
-                // Ensure active profile still belongs to this user
-                $found = false;
-                foreach ($userProfiles as $p) {
-                    if ($p->id == $_SESSION["active_profile"]->id) {
-                        $activeProfile = $p;
-                        $_SESSION["active_profile"] = $p;
-                        $found = true;
-                        break;
+            // Handle query string or session mode switches (?mode=guest or ?mode=profile)
+            $modeParam = Request::get("mode");
+            if ($modeParam === "guest") {
+                $_SESSION["diagnose_guest_mode"] = true;
+                $guestMode = true;
+            } else if ($modeParam === "profile") {
+                unset($_SESSION["diagnose_guest_mode"]);
+                $guestMode = false;
+            } else if (!empty($_SESSION["diagnose_guest_mode"])) {
+                $guestMode = true;
+            }
+
+            // Handle switching active profile directly via query param ?profile_id=X
+            $profileIdParam = Request::get("profile_id");
+            if ($profileIdParam) {
+                if ($profileIdParam === "guest") {
+                    $_SESSION["diagnose_guest_mode"] = true;
+                    $guestMode = true;
+                } else {
+                    foreach ($userProfiles as $p) {
+                        if ($p->id == $profileIdParam) {
+                            $_SESSION["active_profile"] = $p;
+                            unset($_SESSION["diagnose_guest_mode"]);
+                            $guestMode = false;
+                            break;
+                        }
                     }
                 }
-                if (!$found && !empty($userProfiles)) {
+            }
+
+            // If in profile mode and user has profiles, ensure active profile is resolved
+            if (!$guestMode && !empty($userProfiles)) {
+                if (isset($_SESSION["active_profile"])) {
+                    $found = false;
+                    foreach ($userProfiles as $p) {
+                        if ($p->id == $_SESSION["active_profile"]->id) {
+                            $activeProfile = $p;
+                            $_SESSION["active_profile"] = $p;
+                            $found = true;
+                            break;
+                        }
+                    }
+                    if (!$found) {
+                        $activeProfile = $userProfiles[0];
+                        $_SESSION["active_profile"] = $activeProfile;
+                    }
+                } else {
                     $activeProfile = $userProfiles[0];
                     $_SESSION["active_profile"] = $activeProfile;
                 }
-            } else if (!empty($userProfiles)) {
-                $activeProfile = $userProfiles[0];
-                $_SESSION["active_profile"] = $activeProfile;
             }
 
-            if ($activeProfile) {
+            if ($activeProfile && !$guestMode) {
                 $recentDiagnoses = QueryBuilder::select("diagnoses", ["profile_id", "=", $activeProfile->id], false, Diagnosis::class);
                 if (is_array($recentDiagnoses)) {
                     $recentDiagnoses = array_reverse($recentDiagnoses);
@@ -55,12 +89,14 @@ class DiagnosisController extends Controller
         $invalidImageError = $_SESSION["diagnose_invalid_image"] ?? null;
         $error = $_SESSION["diagnose_error"] ?? null;
         $imagePath = $_SESSION["diagnose_image"] ?? null;
+        $resultWasGuest = $_SESSION["diagnose_was_guest"] ?? null;
 
         unset(
             $_SESSION["diagnose_result"],
             $_SESSION["diagnose_invalid_image"],
             $_SESSION["diagnose_error"],
-            $_SESSION["diagnose_image"]
+            $_SESSION["diagnose_image"],
+            $_SESSION["diagnose_was_guest"]
         );
 
         return view("diagnose/index", [
@@ -71,12 +107,63 @@ class DiagnosisController extends Controller
             "invalidImageError" => $invalidImageError,
             "error" => $error,
             "imagePath" => $imagePath,
-            "isGuest" => !Auth::check(),
+            "isGuest" => !$isLoggedIn,
+            "guestMode" => $guestMode,
+            "hasProfiles" => !empty($userProfiles),
+            "resultWasGuest" => $resultWasGuest,
         ]);
     }
 
     public function predict()
     {
+        // 0. Verify mode and profile requirements
+        $isGuestMode = !Auth::check();
+        $activeProfile = null;
+
+        if (Auth::check()) {
+            $inputGuestMode = Request::get("guest_mode");
+            $inputProfileId = Request::get("profile_id");
+
+            if ($inputGuestMode === "1" || $inputProfileId === "guest" || !empty($_SESSION["diagnose_guest_mode"])) {
+                $isGuestMode = true;
+            }
+
+            if (!$isGuestMode) {
+                $userId = $_SESSION["user"]->id;
+                $userProfiles = QueryBuilder::select("profiles", ["user_id", "=", $userId], false, Profile::class);
+
+                if (!empty($inputProfileId)) {
+                    foreach ($userProfiles as $p) {
+                        if ($p->id == $inputProfileId) {
+                            $activeProfile = $p;
+                            $_SESSION["active_profile"] = $p;
+                            break;
+                        }
+                    }
+                }
+
+                if (!$activeProfile && isset($_SESSION["active_profile"])) {
+                    foreach ($userProfiles as $p) {
+                        if ($p->id == $_SESSION["active_profile"]->id) {
+                            $activeProfile = $p;
+                            break;
+                        }
+                    }
+                }
+
+                if (!$activeProfile && !empty($userProfiles)) {
+                    $activeProfile = $userProfiles[0];
+                    $_SESSION["active_profile"] = $activeProfile;
+                }
+
+                // If logged in, not in guest mode, but has no profiles: block analysis!
+                if (!$activeProfile) {
+                    $_SESSION['diagnose_error'] = "A patient profile is required to run and save ECG analysis. Please create a profile first, or choose Guest Mode.";
+                    return redirect("diagnose");
+                }
+            }
+        }
+
         // 1. Check file upload
         if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
             $_SESSION['diagnose_error'] = "Please select an ECG file to upload.";
@@ -164,29 +251,19 @@ class DiagnosisController extends Controller
         //     return redirect("diagnose");
         // }
 
-        // 5. If confidence >= 90, store result
+        // 5. Store AI result in session
         $_SESSION['diagnose_result'] = $data;
+        $_SESSION['diagnose_was_guest'] = $isGuestMode;
 
-        // If authenticated, save to database under active profile
-        if (Auth::check()) {
-            $activeProfile = $_SESSION['active_profile'] ?? null;
-            if (!$activeProfile) {
-                $userProfiles = QueryBuilder::select("profiles", ["user_id", "=", $_SESSION["user"]->id], false, Profile::class);
-                if (!empty($userProfiles)) {
-                    $activeProfile = $userProfiles[0];
-                    $_SESSION['active_profile'] = $activeProfile;
-                }
-            }
-
-            if ($activeProfile) {
-                Diagnosis::create([
-                    'profile_id' => $activeProfile->id,
-                    'predicted_class' => $prediction,
-                    'confidence' => $confidence,
-                    'probabilities' => json_encode($allProbabilities),
-                    'image_path' => 'uploads/ecg/' . $fileName,
-                ]);
-            }
+        // 6. Save to database ONLY if authenticated, NOT in guest mode, and active profile exists
+        if (Auth::check() && !$isGuestMode && !empty($activeProfile)) {
+            Diagnosis::create([
+                'profile_id' => $activeProfile->id,
+                'predicted_class' => $prediction,
+                'confidence' => $confidence,
+                'probabilities' => json_encode($allProbabilities),
+                'image_path' => 'uploads/ecg/' . $fileName,
+            ]);
         }
 
         return redirect("diagnose");
