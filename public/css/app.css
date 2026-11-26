@@ -2563,3 +2563,44 @@ body.admin-page {
     cursor: not-allowed;
     pointer-events: none;
 }
+
+/* AI & Medical Disclaimer Banners */
+.diagnose-disclaimer-banner,
+.stats-disclaimer-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-top: 24px;
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.diagnose-disclaimer-icon,
+.stats-disclaimer-banner svg {
+    color: #f59e0b;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.diagnose-disclaimer-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fbbf24;
+    margin: 0 0 4px 0;
+}
+
+.diagnose-disclaimer-text {
+    margin: 0;
+    color: #cbd5e1;
+}
+
+.diagnose-disclaimer-text strong,
+.stats-disclaimer-banner strong {
+    color: #ffffff;
+}
+
